@@ -1,0 +1,145 @@
+# ReconMind Configuration
+# Copy to config.yaml and fill in your details
+
+# ═══════════════════════════════════════════
+# LLM BACKENDS (at least one required)
+# ═══════════════════════════════════════════
+llm:
+  # Which backend to use by default: ollama | anthropic | groq
+  default: ollama
+
+  ollama:
+    enabled: true
+    base_url: "http://localhost:11434"
+    model: "llama3.1:8b"           # Good balance of speed/quality
+    # model: "deepseek-coder-v2"   # Better for code analysis
+    # model: "mistral-nemo"        # Lighter alternative
+    timeout: 120
+
+  anthropic:
+    enabled: false
+    api_key: ""                     # Get from console.anthropic.com
+    model: "claude-sonnet-4-20250514"
+    max_tokens: 4096
+    timeout: 60
+
+  groq:
+    enabled: false
+    api_key: ""                     # Get from console.groq.com
+    model: "llama-3.1-70b-versatile"
+    timeout: 30
+
+# ═══════════════════════════════════════════
+# EXTERNAL API KEYS (all optional, enhances recon)
+# ═══════════════════════════════════════════
+api_keys:
+  shodan: ""
+  censys_id: ""
+  censys_secret: ""
+  securitytrails: ""
+  virustotal: ""
+  github_token: ""           # For secret scanning & dorking
+  hunter_io: ""              # Email enumeration
+  whoisxml: ""
+
+# ═══════════════════════════════════════════
+# SCAN SETTINGS
+# ═══════════════════════════════════════════
+scan:
+  # Thread/concurrency settings
+  threads: 50
+  rate_limit: 150             # Requests per second cap
+  timeout: 10                 # Per-request timeout (seconds)
+
+  # Scope control
+  out_of_scope:
+    - "*.gov"
+    - "*.mil"
+    - "*.edu"
+  
+  # What to skip
+  skip_cdn: true              # Skip CDN-fronted hosts for active scan
+  skip_waf_heavy: false       # Skip heavily WAF'd targets
+  respect_robots: false       # Respect robots.txt during crawling
+
+  # Port scanning
+  ports: "top-1000"           # top-100, top-1000, full, or custom "80,443,8080"
+  
+  # Nuclei settings
+  nuclei:
+    severity: "low,medium,high,critical"
+    templates:
+      - cves
+      - vulnerabilities
+      - misconfigurations
+      - exposures
+      - takeovers
+      - technologies
+    exclude_tags:
+      - dos
+      - fuzz
+    rate_limit: 150
+    bulk_size: 25
+    concurrency: 25
+
+  # Fuzzing settings  
+  fuzzing:
+    enabled: true
+    xss: true
+    sqli: true
+    ssti: true
+    ssrf: true
+    lfi: true
+    cmdi: true
+    idor: true
+    wordlist_size: "medium"    # small, medium, large
+
+# ═══════════════════════════════════════════
+# HUNTING PROFILES (presets)
+# ═══════════════════════════════════════════
+profiles:
+  default:
+    phases: ["recon", "enum", "scan", "fuzz", "analyze", "report"]
+    depth: "standard"
+
+  quick:
+    phases: ["recon", "scan", "analyze", "report"]
+    depth: "shallow"
+
+  deep:
+    phases: ["recon", "enum", "scan", "fuzz", "analyze", "validate", "report"]
+    depth: "thorough"
+
+  api:
+    phases: ["recon", "enum", "scan", "fuzz", "analyze", "report"]
+    focus: ["api_endpoints", "auth_bypass", "idor", "rate_limit", "graphql"]
+    depth: "thorough"
+
+  cloud:
+    phases: ["recon", "enum", "scan", "analyze", "report"]
+    focus: ["s3_buckets", "azure_blobs", "gcp_storage", "iam_misconfig", "metadata"]
+    depth: "standard"
+
+  mobile_api:
+    phases: ["recon", "enum", "scan", "fuzz", "analyze", "report"]
+    focus: ["api_endpoints", "hardcoded_secrets", "cert_pinning", "auth_tokens"]
+    depth: "thorough"
+
+# ═══════════════════════════════════════════
+# OUTPUT SETTINGS
+# ═══════════════════════════════════════════
+output:
+  base_dir: "./output"
+  format: "markdown"           # markdown, json, pdf
+  screenshots: true
+  evidence_logging: true
+  verbose: false
+
+# ═══════════════════════════════════════════
+# NOTIFICATION (optional)
+# ═══════════════════════════════════════════
+notifications:
+  enabled: false
+  discord_webhook: ""
+  telegram_bot_token: ""
+  telegram_chat_id: ""
